@@ -1,0 +1,29 @@
+# Filesystem backups (used for quick rollback, not version history)
+backups/
+
+# Browser session / Playwright traces
+.playwright-mcp/
+
+# Dev screenshots and stray HTML at repo root (intentional artifacts go under decisions/ or docs/img/)
+/*.png
+/*.html
+
+# Internal session artifacts (specs, plans, decisions, historical mockups) — kept locally, not shipped
+docs/superpowers/
+decisions/
+layouts/
+
+# Dashboard-exported pending action files (transient, per-user)
+mc.pending.json
+
+# Per-user / local Claude config
+.claude/settings.local.json
+
+# OS junk
+Thumbs.db
+.DS_Store
+
+# Editor noise
+.vscode/
+.idea/
+*.swp

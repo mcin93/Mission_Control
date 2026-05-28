@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mission_Control</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=JetBrains+Mono:wght@400;500;600;700&family=Russo+One&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <div class="title">MISSION_CONTROL · <em id="header-project">MAINBOARD</em></div>
+      <div class="subtitle" id="header-sub">BIOS v2.6.0526 ◢ POST: PENDING ◢</div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <div class="project-picker">
+      <label for="project-select">F1 PROJECT</label>
+      <select id="project-select"></select>
+      <span class="picker-arrow">▼</span>
+    </div>
+    <button class="tab refresh-tab" id="refresh-btn" type="button" title="Reload current project's config">↻ REFRESH</button>
+    <button class="tab refresh-tab" id="save-view-btn" type="button" title="Save current arrangement + zoom as the baseline">★ SAVE VIEW</button>
+    <button class="tab refresh-tab" id="reset-layout-btn" type="button" title="Restore saved view if any; otherwise reset to auto-layout">⌂ RESET LAYOUT</button>
+    <button class="tab refresh-tab" id="zoom-fit-btn" type="button" title="Reset zoom + pan to fit (100%)">⊡ FIT</button>
+    <span class="tab-sep"></span>
+    <button class="tab action-tab" id="action-audit"     type="button" title="Copy /mc audit to clipboard">⟳ AUDIT</button>
+    <button class="tab action-tab" id="action-reconcile" type="button" title="Copy /mc reconcile to clipboard">↔ RECONCILE</button>
+    <button class="tab action-tab" id="action-root"      type="button" title="Copy project root path to clipboard">📂 ROOT</button>
+    <button class="tab action-tab" id="action-publish"   type="button" title="Copy /mc publish to clipboard">⬆ PUBLISH</button>
+
+    <div class="look-picker" title="Switch visual theme">
+      <label for="look-select">🎨 LOOK</label>
+      <select id="look-select">
+        <option value="motherboard">Motherboard</option>
+        <option value="terminal">Terminal</option>
+        <option value="linear">Linear</option>
+        <option value="blueprint">Blueprint</option>
+        <option value="carbon">Crisp</option>
+      </select>
+      <span class="picker-arrow">▼</span>
+    </div>
+  </nav>
+
+  <div class="info-band" id="info-band">
+    <div class="info-top">
+      <div class="headline" id="headline" aria-live="polite"></div>
+      <div class="readiness" id="readiness" aria-label="Project readiness"></div>
+    </div>
+    <div class="info-bottom">
+      <div class="tagbar" id="tagbar" aria-label="Tag filters"></div>
+      <div class="breadcrumb" id="breadcrumb" aria-label="Drill-down breadcrumb"></div>
+    </div>
+  </div>
+
+  <main>
+    <section class="stage">
+      <div class="mount tl"></div><div class="mount tr"></div><div class="mount bl"></div><div class="mount br"></div>
+
+      <div class="hud" id="hud">SYS ◢ <em id="hud-project">…</em> ◢ <span id="hud-phase">boot</span></div>
+      <div class="legend">
+        <i style="background:#7af2c0;color:#7af2c0"></i>OK
+        <i style="background:#ffc14a;color:#ffc14a"></i>WARN
+        <i style="background:#ff3a4a;color:#ff3a4a"></i>FAULT
+      </div>
+      <div class="post" id="post">POST: pending</div>
+
+      <svg class="board" viewBox="0 0 1200 820" preserveAspectRatio="xMidYMid meet" id="engine">
+        <defs>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f3d27c"/><stop offset=".5" stop-color="#d9b56b"/><stop offset="1" stop-color="#7a5d24"/>
+          </linearGradient>
+          <linearGradient id="silverGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e2eaef"/><stop offset=".5" stop-color="#9aa5ad"/><stop offset="1" stop-color="#3a4248"/>
+          </linearGradient>
+          <linearGradient id="chipGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a2e30"/><stop offset="1" stop-color="#0b0e10"/>
+          </linearGradient>
+          <symbol id="cap" viewBox="-10 -10 20 20">
+            <circle r="9" fill="#cfa05a" stroke="#7a5d24" stroke-width="1"/>
+            <path d="M -5 -4 L 5 -4 M -5 0 L 5 0" stroke="#7a5d24" stroke-width="1" fill="none"/>
+          </symbol>
+          <symbol id="resistor" viewBox="-12 -4 24 8">
+            <rect x="-10" y="-3" width="20" height="6" rx="1" fill="#2a3540" stroke="#0a0a0b" stroke-width="0.6"/>
+            <line x1="-12" y1="0" x2="-10" y2="0" stroke="#d9b56b" stroke-width="1"/>
+            <line x1="10" y1="0" x2="12" y2="0" stroke="#d9b56b" stroke-width="1"/>
+          </symbol>
+        </defs>
+
+        <!-- scattered silkscreen decoration -->
+        <g opacity=".8">
+          <use href="#cap" x="60" y="120" width="14" height="14"/>
+          <use href="#cap" x="60" y="500" width="14" height="14"/>
+          <use href="#cap" x="600" y="60" width="14" height="14"/>
+          <use href="#cap" x="950" y="600" width="14" height="14"/>
+          <use href="#resistor" x="240" y="80" width="20" height="6"/>
+          <use href="#resistor" x="900" y="800" width="20" height="6"/>
+          <use href="#resistor" x="1110" y="380" width="20" height="6"/>
+        </g>
+
+        <g id="traces"></g>
+        <g id="sparks"></g>
+        <g id="components"></g>
+        <g id="particles"></g>
+        <g id="labels"></g>
+      </svg>
+
+      <div class="mc-backdrop" id="mc-backdrop" hidden></div>
+      <div class="mc-bubble" id="mc-bubble" hidden></div>
+
+      <div class="placeholder" id="placeholder" style="display:none">
+        <div class="term">
+          <span class="row">&gt; mission_control v1.0</span>
+          <span class="row err" id="ph-line">&gt; no config detected</span>
+          <span class="row">&gt; expected: ../mission-control.config.json</span>
+          <span class="row ok">&gt; next:</span>
+          <span class="row">&gt; open claude code in this project</span>
+          <span class="row blink">&gt; type: "set up mission control"</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="audit">
+      <h2>AUDIT · LIVE FINDINGS</h2>
+      <div class="audit-inner" id="audit-inner"></div>
+      <div class="audit-footer" id="audit-footer"></div>
+    </aside>
+  </main>
+
+  <script src="dashboard.js?v=20"></script>
+</body>
+</html>

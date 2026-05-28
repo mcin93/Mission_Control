@@ -1,0 +1,19 @@
+{
+  "projects": [
+    {
+      "id": "example",
+      "name": "Deal Tracker",
+      "config_path": "example.config.json"
+    },
+    {
+      "id": "newsletter_pipeline",
+      "name": "Daily Digest",
+      "config_path": "configs/newsletter_pipeline.json"
+    },
+    {
+      "id": "docs_portal",
+      "name": "Docs Portal",
+      "config_path": "configs/docs_portal.json"
+    }
+  ]
+}

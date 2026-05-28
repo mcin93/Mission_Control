@@ -1,0 +1,92 @@
+{
+  "project_name": "Daily Digest",
+  "project_description": "Fictional newsletter pipeline used as a Mission_Control demo. Scrapes news, summarizes, drafts, emails subscribers.",
+  "current_phase": "Tuning summarizer prompt for finance vertical",
+  "overall_health": 92,
+  "last_synced_at": "2026-05-28T08:30:00Z",
+  "project_root": "~/projects/daily-digest",
+  "readiness": {
+    "has_readme": true,
+    "env_safe": true,
+    "tests": true
+  },
+  "components": [
+    {
+      "id": "rss_fetcher",
+      "name": "RSS fetcher",
+      "description": "Pulls 40 RSS feeds every 30 min",
+      "purpose": "Picks up new articles from the 40 sources subscribers care about",
+      "status": "healthy",
+      "progress": 100,
+      "type": "scraper",
+      "tags": ["has-scraper"]
+    },
+    {
+      "id": "article_store",
+      "name": "Article store",
+      "description": "SQLite — raw + cleaned article bodies, 90d retention",
+      "purpose": "Keeps the last 90 days of articles so summaries can quote and link them",
+      "status": "healthy",
+      "progress": 100,
+      "type": "database"
+    },
+    {
+      "id": "summarizer",
+      "name": "Summarizer",
+      "description": "LLM-backed; 3-sentence summary per article",
+      "purpose": "Turns each article into a 3-sentence summary subscribers can scan in seconds",
+      "status": "warning",
+      "progress": 90,
+      "type": "service",
+      "tags": ["uses-LLM"]
+    },
+    {
+      "id": "digest_builder",
+      "name": "Digest builder",
+      "description": "Assembles top 10 summaries into a daily HTML email",
+      "purpose": "Picks the 10 best summaries of the day and stitches them into a single email",
+      "status": "healthy",
+      "progress": 100,
+      "type": "job"
+    },
+    {
+      "id": "mail_sender",
+      "name": "Mail sender",
+      "description": "Transactional mail uplink, sends 1 email per subscriber per day",
+      "purpose": "Delivers the daily digest to every active subscriber's inbox",
+      "status": "healthy",
+      "progress": 100,
+      "type": "external"
+    }
+  ],
+  "connections": [
+    { "from": "rss_fetcher", "to": "article_store", "label": "raw articles" },
+    { "from": "article_store", "to": "summarizer", "label": "article bodies" },
+    { "from": "summarizer", "to": "digest_builder", "label": "summaries" },
+    { "from": "digest_builder", "to": "mail_sender", "label": "HTML email" }
+  ],
+  "findings": [
+    {
+      "id": "f1",
+      "severity": "WARNING",
+      "component_id": "summarizer",
+      "issue": "Summarizer prompt drifts on finance jargon — output sometimes contradicts the source",
+      "impact": "Roughly 1 in 20 finance summaries misstates a number; subscribers writing in to complain",
+      "proposed_fix": "Add a finance-specific system prompt addendum and a one-shot example",
+      "file": "summarizer/prompts/base.txt",
+      "created_at": "2026-05-27T10:00:00Z",
+      "status": "open"
+    },
+    {
+      "id": "f2",
+      "severity": "SUGGESTION",
+      "component_id": "rss_fetcher",
+      "issue": "No dedupe across feeds — wire-republished articles get summarized twice",
+      "impact": "Some subscribers see the same story summarized twice in one digest, which makes the digest feel padded",
+      "proposed_fix": "Hash article body + first 80 chars; skip if hash already in store",
+      "file": "fetcher/main.py",
+      "created_at": "2026-05-27T10:00:00Z",
+      "status": "open"
+    }
+  ]
+}

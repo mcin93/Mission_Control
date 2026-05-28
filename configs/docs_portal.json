@@ -1,0 +1,144 @@
+{
+  "project_name": "Docs Portal",
+  "project_description": "Fictional documentation site used as a Mission_Control demo. Static Astro frontend, search index, feedback API, analytics.",
+  "current_phase": "Wiring versioned-search index for v2 docs",
+  "overall_health": 85,
+  "last_synced_at": "2026-05-28T09:15:00Z",
+  "project_root": "~/projects/docs-portal",
+  "readiness": {
+    "has_readme": true,
+    "env_safe": true,
+    "tests": false
+  },
+  "components": [
+    {
+      "id": "content_repo",
+      "name": "Content repo",
+      "description": "Markdown source of every doc page, versioned per release",
+      "purpose": "The single source of truth for every page on the docs site",
+      "status": "healthy",
+      "progress": 100,
+      "type": "module"
+    },
+    {
+      "id": "site_builder",
+      "name": "Site builder",
+      "description": "Astro SSG; rebuilds on every push to main",
+      "purpose": "Turns the Markdown content into the static HTML pages users actually load",
+      "status": "healthy",
+      "progress": 100,
+      "type": "job"
+    },
+    {
+      "id": "docs_frontend",
+      "name": "Docs frontend",
+      "description": "Astro + client islands; nav, search, feedback, code blocks",
+      "purpose": "The website users browse to read the docs; nests search, navigation, feedback UI",
+      "status": "warning",
+      "progress": 80,
+      "type": "frontend",
+      "tags": ["nested"],
+      "children": [
+        {
+          "id": "search_widget",
+          "name": "Search widget",
+          "description": "Client-side fuzzy search over the prebuilt index",
+          "purpose": "Lets readers type a query and see matching pages instantly",
+          "status": "warning",
+          "progress": 70,
+          "type": "module"
+        },
+        {
+          "id": "nav_tree",
+          "name": "Nav tree",
+          "description": "Collapsible sidebar built from the content folder structure",
+          "purpose": "The left sidebar readers use to find their way around the docs",
+          "status": "healthy",
+          "progress": 100,
+          "type": "module"
+        },
+        {
+          "id": "feedback_form",
+          "name": "Feedback form",
+          "description": "Per-page thumbs-up/thumbs-down → feedback API",
+          "purpose": "Lets readers tell the docs team which pages helped and which didn't",
+          "status": "healthy",
+          "progress": 100,
+          "type": "module"
+        },
+        {
+          "id": "code_blocks",
+          "name": "Code blocks",
+          "description": "Syntax-highlighted code with copy-to-clipboard button",
+          "purpose": "Shows code snippets readers can copy directly into their editor",
+          "status": "healthy",
+          "progress": 100,
+          "type": "module"
+        }
+      ],
+      "child_connections": [
+        { "from": "nav_tree", "to": "search_widget", "label": "active page" },
+        { "from": "feedback_form", "to": "code_blocks", "label": "shared layout" }
+      ]
+    },
+    {
+      "id": "search_index",
+      "name": "Search index",
+      "description": "Prebuilt FlexSearch JSON, served as a static asset",
+      "purpose": "The data the search widget queries when readers type",
+      "status": "healthy",
+      "progress": 100,
+      "type": "database"
+    },
+    {
+      "id": "feedback_api",
+      "name": "Feedback API",
+      "description": "Tiny serverless endpoint, writes to a feedback store",
+      "purpose": "Receives thumbs-up/down from the docs and stores them for the team",
+      "status": "healthy",
+      "progress": 100,
+      "type": "api"
+    },
+    {
+      "id": "analytics",
+      "name": "Analytics",
+      "description": "Privacy-respecting page-view counter",
+      "purpose": "Tells the docs team which pages get read and which are dead weight",
+      "status": "healthy",
+      "progress": 100,
+      "type": "external"
+    }
+  ],
+  "connections": [
+    { "from": "content_repo", "to": "site_builder", "label": "Markdown" },
+    { "from": "site_builder", "to": "docs_frontend", "label": "HTML" },
+    { "from": "site_builder", "to": "search_index", "label": "index" },
+    { "from": "docs_frontend", "to": "search_index", "label": "queries" },
+    { "from": "docs_frontend", "to": "feedback_api", "label": "thumbs" },
+    { "from": "docs_frontend", "to": "analytics", "label": "page views" }
+  ],
+  "findings": [
+    {
+      "id": "f1",
+      "severity": "WARNING",
+      "component_id": "search_widget",
+      "issue": "Search ranking ignores the version slug — v1 hits show above v2 for v2 readers",
+      "impact": "Readers on the v2 docs land on v1 pages, copy code that no longer works, and write angry support tickets",
+      "proposed_fix": "Boost results whose version matches the current page's version",
+      "file": "src/components/search.ts",
+      "created_at": "2026-05-27T14:20:00Z",
+      "status": "open"
+    },
+    {
+      "id": "f2",
+      "severity": "SUGGESTION",
+      "component_id": "site_builder",
+      "issue": "Full rebuild on every push — 3+ minutes even when one page changed",
+      "impact": "Doc team waits 3 minutes for a typo fix to go live, which discourages small frequent fixes",
+      "proposed_fix": "Switch to Astro's incremental build mode in CI",
+      "file": ".github/workflows/build.yml",
+      "created_at": "2026-05-27T14:20:00Z",
+      "status": "open"
+    }
+  ]
+}

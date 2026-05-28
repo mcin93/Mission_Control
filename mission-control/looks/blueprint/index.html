@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mission_Control · Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4ecd6; --paper-2:#ebe2c5; --paper-3:#e2d8b8;
+    --ink:#202428; --ink-2:#5a5849; --ink-3:#8a8674;
+    --rule:#bcb097;
+    --accent:#a8451f; --good:#3a7e4f; --warn:#b8801f; --bad:#a8341f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+    font-family:"IBM Plex Sans","Inter",system-ui,sans-serif;font-size:13px;
+    overflow:hidden;height:100vh;
+  }
+  .app{display:grid;grid-template-rows:auto auto auto auto auto 1fr auto;height:100vh;border:1.5px solid var(--ink);margin:6px}
+  .app::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:80;
+    background-image:linear-gradient(to right,#00000010 1px,transparent 1px),linear-gradient(to bottom,#00000010 1px,transparent 1px);
+    background-size:24px 24px;
+  }
+  .title-block{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;border-bottom:1.5px solid var(--ink);font-family:"IBM Plex Mono",monospace;font-size:11px}
+  .title-block > div{padding:8px 12px;border-right:1px solid var(--ink)}
+  .title-block > div:last-child{border-right:none}
+  .title-block .lbl{color:var(--ink-3);font-size:9px;letter-spacing:.18em;text-transform:uppercase;display:block;margin-bottom:2px}
+  .title-block .val{color:var(--ink);font-weight:500}
+  .title-block .main .val{font-family:"IBM Plex Sans";font-size:16px;font-weight:600;letter-spacing:-.005em}
+  .title-block .main .val em{font-style:normal;color:var(--accent);font-weight:600}
+  .title-block select{background:#fff;color:var(--ink);border:1px solid var(--ink);font-family:"IBM Plex Mono",monospace;font-size:11px;padding:2px 6px;cursor:pointer;outline:none}
+  .title-block .look-cell select{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+
+  .tabs{display:flex;border-bottom:1.5px solid var(--ink);background:var(--paper-2);overflow-x:auto}
+  .tab{padding:9px 18px;border:none;background:transparent;color:var(--ink-2);
+    font:600 12px/1 "IBM Plex Sans";letter-spacing:.04em;cursor:pointer;border-right:1px solid var(--ink);position:relative;white-space:nowrap}
+  .tab[aria-selected="true"]{color:var(--ink);background:var(--paper);box-shadow:inset 0 -3px 0 var(--accent)}
+  .tab .badge{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.2px solid var(--ink);background:#fff;color:var(--ink);font:600 9px/14px monospace;text-align:center;margin-right:8px}
+  .tab[aria-selected="true"] .badge{background:var(--accent);color:#fff}
+  .tab:hover{background:var(--paper)}
+
+  .status{display:flex;align-items:center;gap:14px;padding:8px 12px;border-bottom:1.5px solid var(--ink);background:var(--paper);font-size:12px}
+  .status .spacer{flex:1}
+  .status .ready-lbl{color:var(--ink-3);letter-spacing:.12em;font-size:10px;font-family:"IBM Plex Mono",monospace;text-transform:uppercase;margin-right:2px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1.2px solid var(--ink);background:#fff;color:var(--ink);font-size:11px;letter-spacing:.04em;font-family:"IBM Plex Mono",monospace}
+  .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .pill.ok{color:var(--good)}
+  .pill.bad{color:var(--bad)}
+
+  .tags{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1.5px solid var(--ink);background:var(--paper-2);font-family:"IBM Plex Mono",monospace;font-size:11px;flex-wrap:wrap}
+  .tags .lbl{color:var(--ink-3);letter-spacing:.18em;font-size:9.5px;text-transform:uppercase;margin-right:4px}
+  .tag{display:inline-flex;gap:6px;padding:3px 9px;border:1.2px solid var(--ink);background:#fff;color:var(--ink)}
+  .tag .n{color:var(--accent);font-weight:600}
+
+  .sys{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-bottom:1.5px solid var(--ink);background:#f8f1de;font-size:12px;line-height:1.55;color:var(--ink-2);font-family:"IBM Plex Mono",monospace}
+  .sys .lbl{color:var(--accent);font-weight:600;letter-spacing:.08em}
+  .sys b{color:var(--ink)}
+
+  .main{display:grid;grid-template-columns:1fr 380px;overflow:hidden;border-bottom:1.5px solid var(--ink);position:relative}
+  .canvas-wrap{position:relative;overflow:auto;background:
+    radial-gradient(circle at 1px 1px,#00000026 1px,transparent 0) 0 0 / 24px 24px,
+    var(--paper);
+  }
+  .corner-note{position:absolute;top:8px;left:12px;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-3);letter-spacing:.14em;text-transform:uppercase;z-index:3;background:var(--paper);padding:3px 8px;border:1px solid var(--rule)}
+  .corner-note b{color:var(--ink)}
+
+  .node{
+    min-width:200px;background:#fff;border:1.4px solid var(--ink);position:relative;
+    font-family:"IBM Plex Sans",system-ui;color:var(--ink);
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .node .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 9px;border-bottom:1px solid var(--ink);background:var(--paper-2);font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em}
+  .node .hd .id{color:var(--ink-3)}
+  .node .hd .stat{display:inline-flex;align-items:center;gap:6px;color:var(--good)}
+  .node .hd .stat::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;border:1px solid #00000033}
+  .node.warn .hd .stat{color:var(--warn)}
+  .node.bad .hd .stat{color:var(--bad)}
+  .node .bd{padding:8px 10px 9px}
+  .node .title{font-size:12.5px;font-weight:600;letter-spacing:-.005em;line-height:1.25}
+  .node .sub{font-size:11.5px;color:var(--ink-2);margin-top:5px;line-height:1.4}
+  .node .meta{font-size:10.5px;color:var(--ink-3);margin-top:5px;font-family:"IBM Plex Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node .ft{padding:4px 10px;border-top:1px solid var(--ink);background:var(--paper);font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;display:flex;justify-content:space-between}
+  .node .badge-count{position:absolute;top:-8px;right:-8px;background:var(--bad);color:#fff;font:600 10px/1 "IBM Plex Sans";min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:1.4px solid var(--ink);z-index:2;box-shadow:2px 2px 0 var(--ink)}
+
+  .audit{display:flex;flex-direction:column;background:#fff8e3;border-left:1.5px solid var(--ink);overflow:hidden}
+  .audit h2{margin:0;padding:11px 14px;font:600 12.5px "IBM Plex Sans";letter-spacing:.04em;color:var(--ink);border-bottom:1.5px solid var(--ink);background:var(--paper-2);display:flex;align-items:center;gap:8px}
+  .audit h2 .ct{margin-left:auto;color:var(--ink-3);font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;font-weight:400;text-transform:uppercase}
+  .audit-list{flex:1;overflow:auto;padding:0}
+  .audit-empty{padding:20px 14px;color:var(--ink-3);font-size:12px;text-align:center;font-style:italic}
+  .finding{padding:12px 16px;border-bottom:1px dashed var(--rule)}
+  .finding .sev{display:inline-block;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.2em;padding:2px 7px;color:#fff;margin-bottom:8px;text-transform:uppercase}
+  .finding.suggestion .sev{background:var(--good)}
+  .finding.warning .sev{background:var(--warn)}
+  .finding.critical .sev{background:var(--bad)}
+  .finding .title{font-size:13px;color:var(--ink);line-height:1.4;margin-bottom:6px;font-weight:600}
+  .finding .body{color:var(--ink-2);line-height:1.55;font-size:12px;margin-bottom:8px}
+  .finding .kv{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-2);line-height:1.7}
+  .finding .kv b{color:var(--ink-3);font-weight:500;display:inline-block;width:90px;letter-spacing:.06em}
+
+  .post{display:flex;align-items:center;gap:14px;padding:7px 12px;background:var(--paper-2);font-family:"IBM Plex Mono",monospace;font-size:11px;border-top:1.5px solid var(--ink);color:var(--ink-2)}
+  .post .lbl{color:var(--accent);letter-spacing:.18em;font-weight:600}
+  .post .stat{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
+  .post .stat::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;border:1px solid #00000033}
+  .post .ok{color:var(--good)}.post .warn{color:var(--warn)}.post .bad{color:var(--bad)}
+  .post .spacer{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="title-block">
+    <div class="main">
+      <span class="lbl">Drawing</span>
+      <span class="val">MISSION_CONTROL · <select id="project-select" style="font-family:'IBM Plex Sans';font-size:15px;font-weight:600;color:#a8451f;border-color:#a8451f"></select></span>
+    </div>
+    <div><span class="lbl">Sheet</span><span class="val">PFD-0001</span></div>
+    <div><span class="lbl">Project file</span><span class="val" id="file-name">—</span></div>
+    <div><span class="lbl">Rev.</span><span class="val" id="rev-line">—</span></div>
+    <div class="look-cell"><span class="lbl">Look</span><select id="look-select"></select></div>
+  </div>
+
+  <div class="tabs" id="tabs" role="tablist"></div>
+
+  <div class="status">
+    <span class="ready-lbl">Readiness</span>
+    <div id="pills" style="display:flex;gap:6px"></div>
+    <span class="spacer"></span>
+  </div>
+
+  <div class="tags" id="tags-row">
+    <span class="lbl">Tags</span>
+  </div>
+
+  <div class="sys">
+    <span class="lbl">SYS ▸</span>
+    <span id="sys-text"></span>
+  </div>
+
+  <div class="main">
+    <div class="canvas-wrap" id="canvas">
+      <div class="corner-note"><b>FRAG.</b> A-3 · <b>FLOW</b> L→R · <b>UNIT</b> BR · <b>ZONE</b> PROD</div>
+    </div>
+    <aside class="audit">
+      <h2>Audit · live findings <span class="ct" id="audit-count"></span></h2>
+      <div class="audit-list" id="findings"></div>
+    </aside>
+  </div>
+
+  <div class="post">
+    <span class="lbl">POST</span>
+    <span id="post-detected"></span>
+    <span style="color:var(--ink-3)">·</span>
+    <span class="stat ok" id="post-ok"></span>
+    <span class="stat warn" id="post-warn"></span>
+    <span class="stat bad" id="post-bad"></span>
+    <span class="spacer"></span>
+    <span id="post-pending"></span>
+  </div>
+</div>
+
+<script src="../_shared.js"></script>
+<script>
+(async function () {
+  const data = await MC.bootstrap({ look: "blueprint" });
+  MC.attachProjectPicker(document.getElementById("project-select"));
+  MC.attachLookPicker(document.getElementById("look-select"), "blueprint");
+  MC.attachToolbar();
+  setTimeout(() => MC.attachTagFilter(document.getElementById("tags-row")), 0);
+
+  document.getElementById("file-name").textContent = data.project.file;
+  document.getElementById("rev-line").textContent = data.project.bios + " · " + data.project.parts + " parts · " + data.project.sync;
+
+  const tabsEl = document.getElementById("tabs");
+  data.projects.forEach(p => {
+    const btn = MC.el("button", { class: "tab", role: "tab", "aria-selected": p.id === data.activeProjectId ? "true" : "false" });
+    const badge = MC.el("span", { class: "badge" }); badge.textContent = p.name.charAt(0).toUpperCase(); btn.appendChild(badge);
+    btn.appendChild(document.createTextNode(p.name));
+    btn.addEventListener("click", () => {
+      if (p.id === data.activeProjectId) return;
+      const u = new URL(location.href); u.searchParams.set("project", p.id);
+      location.href = u.toString();
+    });
+    tabsEl.appendChild(btn);
+  });
+
+  const pillsEl = document.getElementById("pills");
+  data.pills.forEach(p => { const s = MC.el("span", { class: "pill " + p.tone }); s.textContent = p.label; pillsEl.appendChild(s); });
+
+  const tagsRow = document.getElementById("tags-row");
+  data.tags.forEach(t => {
+    const span = MC.el("span", { class: "tag" });
+    span.appendChild(document.createTextNode(t.label + " "));
+    const n = MC.el("span", { class: "n" }); n.textContent = t.n; span.appendChild(n);
+    tagsRow.appendChild(span);
+  });
+
+  document.getElementById("sys-text").textContent = data.sysBanner;
+
+  const flist = document.getElementById("findings");
+  document.getElementById("audit-count").textContent = data.findings.length + " open";
+  if (data.findings.length === 0) {
+    const e = MC.el("div", { class: "audit-empty" }); e.textContent = "No open findings — drawing is clean."; flist.appendChild(e);
+  } else {
+    data.findings.forEach(f => {
+      const wrap = MC.el("div", { class: "finding " + f.sev });
+      const sev = MC.el("div", { class: "sev" }); sev.textContent = f.sev; wrap.appendChild(sev);
+      const title = MC.el("div", { class: "title" }); title.textContent = f.title; wrap.appendChild(title);
+      if (f.body) { const body = MC.el("div", { class: "body" }); body.textContent = f.body; wrap.appendChild(body); }
+      if (f.fix)       { const kv = MC.el("div", { class: "kv" }); const b = MC.el("b"); b.textContent = "FIX"; kv.appendChild(b); kv.appendChild(document.createTextNode(f.fix)); wrap.appendChild(kv); }
+      if (f.component) { const kv = MC.el("div", { class: "kv" }); const b = MC.el("b"); b.textContent = "COMPONENT"; kv.appendChild(b); kv.appendChild(document.createTextNode(f.component)); wrap.appendChild(kv); }
+      if (f.file)      { const kv = MC.el("div", { class: "kv" }); const b = MC.el("b"); b.textContent = "FILE"; kv.appendChild(b); kv.appendChild(document.createTextNode(f.file)); wrap.appendChild(kv); }
+      flist.appendChild(wrap);
+    });
+  }
+
+  document.getElementById("post-detected").textContent = data.post.total + "/" + data.post.total + " parts detected";
+  document.getElementById("post-ok").textContent   = data.post.ok    + " OK";
+  document.getElementById("post-warn").textContent = data.post.warn  + " WARN";
+  document.getElementById("post-bad").textContent  = data.post.fault + " FAULT";
+  document.getElementById("post-pending").textContent = data.post.pending + " open findings";
+
+  function nodeRender(c) {
+    const n = MC.el("div", { class: "node " + (c.stat || "ok"), "data-mc-node": c.id });
+    if (c.badge && c.badge > 0) {
+      const b = MC.el("div", { class: "badge-count" }); b.textContent = c.badge; n.appendChild(b);
+    }
+    const hd = MC.el("div", { class: "hd" });
+    const id = MC.el("span", { class: "id" }); id.textContent = c.id.toUpperCase(); hd.appendChild(id);
+    const stat = MC.el("span", { class: "stat" }); stat.textContent = c.stat === "ok" ? "Healthy" : c.stat === "warn" ? "Degraded" : "Faulted"; hd.appendChild(stat);
+    n.appendChild(hd);
+    const bd = MC.el("div", { class: "bd" });
+    const title = MC.el("div", { class: "title" }); title.textContent = c.title; bd.appendChild(title);
+    const sub = MC.el("div", { class: "sub" }); sub.textContent = c.sub; bd.appendChild(sub);
+    if (c.meta) { const meta = MC.el("div", { class: "meta" }); meta.textContent = c.meta; bd.appendChild(meta); }
+    n.appendChild(bd);
+    const ft = MC.el("div", { class: "ft" });
+    const kind = MC.el("span"); kind.textContent = c.kind === "svc" ? "SERVICE" : c.kind === "store" ? "STORAGE" : c.kind === "hub" ? "HUB" : "MODULE"; ft.appendChild(kind);
+    const prog = MC.el("span"); prog.textContent = (c.progress || 100) + "%"; ft.appendChild(prog);
+    n.appendChild(ft);
+    return n;
+  }
+  function edgeStyle() { return { color: "#a8451f", width: 1.2, particleColor: "#a8451f", dashed: true }; }
+  MC.mount(document.getElementById("canvas"), {
+    nodeRender, edgeStyle, edgeGlow: false,
+    onNodeClick: (c) => MC.showNodeBubble(c),
+  });
+})();
+</script>
+</body>
+</html>

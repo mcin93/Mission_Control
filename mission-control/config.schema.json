@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mission_Control config",
+  "type": "object",
+  "required": ["project_name", "components"],
+  "properties": {
+    "project_name": { "type": "string" },
+    "project_description": { "type": "string", "maxLength": 200 },
+    "current_phase": { "type": "string", "maxLength": 100 },
+    "overall_health": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "type", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "name": { "type": "string", "maxLength": 40 },
+          "description": { "type": "string", "maxLength": 100 },
+          "status": { "enum": ["healthy", "warning", "broken"] },
+          "progress": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "type": {
+            "enum": ["scraper", "database", "api", "service", "frontend", "external", "job", "module"]
+          }
+        }
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "label": { "type": "string", "maxLength": 30 }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "issue"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "enum": ["CRITICAL", "WARNING", "SUGGESTION"] },
+          "component_id": { "type": "string" },
+          "issue": { "type": "string", "maxLength": 100 },
+          "proposed_fix": { "type": "string", "maxLength": 120 },
+          "file": { "type": "string" },
+          "created_at": { "type": "string" },
+          "status": { "enum": ["open", "applied", "skipped"] }
+        }
+      }
+    }
+  }
+}
